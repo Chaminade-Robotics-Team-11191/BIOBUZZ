@@ -1,11 +1,11 @@
 package org.firstinspires.ftc.teamcode;
 
-import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Command;
 
 import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.smallLauncher;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.pedro.PushResistantDrive;
 
 import java.util.Set;
 
@@ -28,14 +28,12 @@ public class PhanuelRobot implements NextRobot {
     }
 
     public Command fieldCentricDrive(CommandGamepad gamepad) {
-        return pedro.infinite(() -> ManualDrive.driveOrHold(
-                pedro.follower(),
-                ManualDrive.fieldCentric(
-                        -gamepad.leftStickY().getValue(),
-                        -gamepad.leftStickX().getValue(),
-                        -gamepad.rightStickX().getValue(),
-                        pedro.follower().pose().heading()
-                )
+        // New instance per command so the target pose resets each time TeleOp starts.
+        PushResistantDrive drive = new PushResistantDrive(pedro.follower());
+        return pedro.infinite(() -> drive.update(
+                -gamepad.leftStickY().getValue(),
+                -gamepad.leftStickX().getValue(),
+                -gamepad.rightStickX().getValue()
         ));
     }
 

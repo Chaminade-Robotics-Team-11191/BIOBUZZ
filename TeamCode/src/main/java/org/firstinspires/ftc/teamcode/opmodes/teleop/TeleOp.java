@@ -3,8 +3,9 @@ package org.firstinspires.ftc.teamcode.opmodes.teleop;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 
-import org.firstinspires.ftc.teamcode.PhanuelRobot;
+import org.firstinspires.ftc.teamcode.Phanuel;
 import org.firstinspires.ftc.teamcode.mechanisms.Intake;
+import org.firstinspires.ftc.teamcode.util.Config;
 
 import dev.nextftc.robot.opmode.NextOpMode;
 import dev.nextftc.robot.opmode.NextTeleop;
@@ -12,9 +13,9 @@ import dev.nextftc.robot.triggers.CommandGamepad;
 
 @NextTeleop(name = "TeleOp")
 public class TeleOp extends NextOpMode {
-    private final PhanuelRobot robot;
+    private final Phanuel robot;
 
-    public TeleOp(PhanuelRobot robot) {
+    public TeleOp(Phanuel robot) {
         super(robot);
         robot.pedro.follower().setPose(new Pose(0, 0, 0));
         this.robot = robot;
@@ -35,8 +36,7 @@ public class TeleOp extends NextOpMode {
     }
     @Override
     public void periodic() {
-        telemetry.addData("AtSpeed", robot.getSmalllauncher().isAtVelocity());
-        telemetry.update();
+
     }
     @Override
     public void end() {

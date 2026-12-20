@@ -1,5 +1,8 @@
 package org.firstinspires.ftc.teamcode.mechanisms;
 
+import static dev.nextftc.units.Units.Rotations;
+import static dev.nextftc.units.Units.RotationsPerMinute;
+
 import com.pedropathing.ivy.Command;
 
 import org.firstinspires.ftc.teamcode.util.Config;
@@ -9,13 +12,11 @@ import dev.nextftc.hardware.actuators.NextServo;
 import dev.nextftc.robot.Mechanism;
 
 public class Intake implements Mechanism {
-    private final NextMotor intake = new NextMotor(Config.intake);
-    private final NextMotor intake2 = new NextMotor(Config.intake2);
-    private final NextServo leftArm = new NextServo(Config.leftArm);
-    private final NextServo rightArm = new NextServo(Config.rightArm);
+    private final NextMotor intake = new NextMotor(Config.hardware.ExpansionHub.motors[0]);
+    private final NextServo leftArm = new NextServo(Config.hardware.ControlHub.servos[0]);
+    private final NextServo rightArm = new NextServo(Config.hardware.ControlHub.servos[1]);
+    private final NextServo gateServo = new NextServo(Config.hardware.ControlHub.servos[4]);
     private IntakeState intakeState;
-    private final double collect = 1.0;
-    private final double off = 0.0;
     private boolean armUp = true;
     public enum IntakeState {
         INTAKE,
@@ -25,40 +26,53 @@ public class Intake implements Mechanism {
     public Intake() {
         intakeState = IntakeState.OFF;
         intake.setDirection(NextMotor.Direction.REVERSE);
-        intake2.setDirection(NextMotor.Direction.REVERSE);
+        intake.setAnglePerCount(Rotations.of(Config.intake.rotationsPerCount));
+        applyGains();
     }
-    private void setState(IntakeState intakeState) {
-        this.intakeState = intakeState;
+
+    private void applyGains() {
+        Config.Gains.gains gains = Config.gains.intake;
+        intake.getVelocityConstants()
+                .withP(gains.kP).withI(gains.kI).withD(gains.kD)
+                .withS(gains.kS).withV(gains.kV).withA(gains.kA);
     }
+    public void setArmUp(boolean up) {
+        armUp = up;
+        Config.Intake.ArmPositions.ArmPose pos = armUp ? Config.intake.armPositions.up : Config.intake.armPositions.down;
+        leftArm.setPosition(pos.leftArm);
+        rightArm.setPosition(pos.rightArm);
+    }
+
+    public void setGateOpen(boolean open) {
+        gateServo.setPosition(open ? Config.intake.gatePositions.open : Config.intake.gatePositions.closed);
+    }
+
+    public void setIntakeState(IntakeState state) {
+        this.intakeState = state;
+    }
+
     public Command setSpeed(IntakeState state) {
-        return instant(() -> this.setState(state));
+        return instant(() -> setIntakeState(state));
     }
     public Command toggleArm() {
-        return instant(() -> {
-            armUp = !armUp;
-            if (armUp) {
-                leftArm.setPosition(Config.leftArmUp);
-                rightArm.setPosition(Config.rightArmUp);
-            } else {
-                leftArm.setPosition(Config.leftArmDown);
-                rightArm.setPosition(Config.rightArmDown);
-            }
-        });
+        return instant(() -> setArmUp(!armUp));
     }
+
     @Override
     public void periodic() {
+        applyGains();
         switch (intakeState) {
             case INTAKE:
-                intake.setThrottle(collect);
-                intake2.setThrottle(off);
+                intake.setVelocitySetpoint(RotationsPerMinute.of(Config.intake.targetRPM));
+                setGateOpen(false);
                 break;
             case SHOOT:
-                intake.setThrottle(collect);
-                intake2.setThrottle(collect);
+                intake.setVelocitySetpoint(RotationsPerMinute.of(Config.intake.targetRPM));
+                setGateOpen(true);
                 break;
             case OFF:
-                intake.setThrottle(off);
-                intake2.setThrottle(off);
+                intake.setVelocitySetpoint(RotationsPerMinute.of(Config.intake.offRPM));
+                setGateOpen(false);
                 break;
         }
     }

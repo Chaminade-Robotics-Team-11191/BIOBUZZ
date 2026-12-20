@@ -12,21 +12,31 @@ import dev.nextftc.hardware.actuators.NextServo;
 import dev.nextftc.robot.Mechanism;
 
 public class smallLauncher implements Mechanism {
-    private final NextMotor smallShooter = new NextMotor(Config.smallShooter);
-    private final NextServo smallTurret = new NextServo(Config.smallTurret);
+    private final NextMotor smallShooter = new NextMotor(Config.hardware.ExpansionHub.motors[1]);
+    private final NextServo smallTurret = new NextServo(Config.hardware.ControlHub.servos[2]);
+
     public smallLauncher() {
-        smallShooter.setAnglePerCount(Rotations.of(1.0 / 28.0));
-        smallShooter.getVelocityConstants().setKS(Config.smallShooterkS);
-        smallShooter.getVelocityConstants().setKV(Config.smallShooterkV);
-        smallShooter.getVelocityConstants().setKP(Config.smallShooterkP);
+        smallShooter.setAnglePerCount(Rotations.of(Config.smallShooter.rotationsPerCount));
+        applyGains();
     }
+
+    private void applyGains() {
+        Config.Gains.gains gains = Config.gains.smallShooter;
+        smallShooter.getVelocityConstants()
+                .withP(gains.kP).withI(gains.kI).withD(gains.kD)
+                .withS(gains.kS).withV(gains.kV).withA(gains.kA);
+    }
+
+    public void setTargetVelocity(double rpm) {
+        smallShooter.setVelocitySetpoint(RotationsPerMinute.of(rpm));
+    }
+
     public Command startShooter() {
-        return instant(() -> smallShooter.setVelocitySetpoint(RotationsPerMinute.of(3400)));
+        return instant(() -> setTargetVelocity(Config.smallShooter.targetRpm));
     }
-    public boolean isAtVelocity(){
-        return Math.abs(smallShooter.getEncoderVelocity().into(RotationsPerMinute) - 3400) <= 25;
-    }
+
     @Override
     public void periodic() {
+        applyGains();
     }
 }

@@ -5,7 +5,6 @@ import com.pedropathing.math.Pose;
 
 import org.firstinspires.ftc.teamcode.Phanuel;
 import org.firstinspires.ftc.teamcode.mechanisms.Intake;
-import org.firstinspires.ftc.teamcode.util.Config;
 
 import dev.nextftc.robot.opmode.BulkReadHook;
 import dev.nextftc.robot.opmode.NextOpMode;

@@ -39,6 +39,5 @@ public class TeleOp extends NextOpMode {
         telemetry.update();
     }
     @Override
-    public void end() {
-    }
+    public void end() {}
 }

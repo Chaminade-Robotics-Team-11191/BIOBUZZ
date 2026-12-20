@@ -7,6 +7,7 @@ import org.firstinspires.ftc.teamcode.Phanuel;
 import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.util.Config;
 
+import dev.nextftc.robot.opmode.BulkReadHook;
 import dev.nextftc.robot.opmode.NextOpMode;
 import dev.nextftc.robot.opmode.NextTeleop;
 import dev.nextftc.robot.triggers.CommandGamepad;
@@ -16,7 +17,7 @@ public class TeleOp extends NextOpMode {
     private final Phanuel robot;
 
     public TeleOp(Phanuel robot) {
-        super(robot);
+        super(robot, BulkReadHook.INSTANCE);
         robot.pedro.follower().setPose(new Pose(0, 0, 0));
         this.robot = robot;
         Scheduler.reset();
@@ -36,7 +37,7 @@ public class TeleOp extends NextOpMode {
     }
     @Override
     public void periodic() {
-
+        telemetry.update();
     }
     @Override
     public void end() {
